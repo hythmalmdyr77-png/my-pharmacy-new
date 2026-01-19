@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الصيدلية</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --card: #fff;
+            --accent: #2b8cff;
+            --muted: #7b8ea3;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Inter', Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            min-height: 100vh;
+            direction: rtl;
+            color: #1f2937;
+        }
+
+        /* Header Styles */
+        .app-header {
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .app-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .app-title p {
+            font-size: 0.875rem;
+            opacity: 0.9;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .user-details h3 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.125rem;
+        }
+
+        .user-details p {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: white;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: rgba(239, 68, 68, 0.5);
+        }
+
+        /* Main Navigation */
+        .main-nav {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0.5rem 1.5rem;
+            position: sticky;
+            top: 72px;
+            z-index: 99;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding: 0.25rem 0;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid #e5e7eb;
+            color: #4b5563;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover:not(.active) {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1200px;
+            margin: 1.5rem auto;
+            padding: 0 1.5rem;
+            min-height: calc(100vh - 200px);
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            border: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #4b5563;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #dc2626;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.375rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-control:disabled {
+            background: #f9fafb;
+            cursor: not-allowed;
+        }
+
+        /* Grid System */
+        .grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-content h3 {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #111827;
+            line-height: 1;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .table thead {
+            background: #f9fafb;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .table th {
+            padding: 0.875rem 1rem;
+            text-align: right;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+            white-space: nowrap;
+        }
+
+        .table td {
+            padding: 0.875rem 1rem;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+
+        .table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Alert Styles */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+
+        .alert-warning {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #6b7280;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+
+            .user-info {
+                justify-content: space-between;
+            }
+
+            .nav-content {
+                flex-wrap: wrap;
+            }
+
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .main-content {
+                padding: 0 1rem;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        .app-footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: #6b7280;
+            font-size: 0.875rem;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 2rem;
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-left { text-align: left; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-3 { margin-top: 1rem; }
+        .mt-4 { margin-top: 1.5rem; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-3 { margin-bottom: 1rem; }
+        .mb-4 { margin-bottom: 1.5rem; }
+        .p-1 { padding: 0.25rem; }
+        .p-2 { padding: 0.5rem; }
+        .p-3 { padding: 1rem; }
+        .p-4 { padding: 1.5rem; }
+        .w-100 { width: 100%; }
+        .d-flex { display: flex; }
+        .d-none { display: none; }
+        .align-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 1rem; }
+        .gap-4 { gap: 1.5rem; }
+        .border { border: 1px solid #e5e7eb; }
+        .rounded { border-radius: 8px; }
+        .shadow-sm { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+        .shadow { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1); }
+        .bg-white { background: white; }
+        .bg-light { background: #f9fafb; }
+        .bg-success { background: #10b981; }
+        .bg-danger { background: #ef4444; }
+        .bg-warning { background: #f59e0b; }
+        .text-muted { color: #6b7280; }
+        .text-success { color: #10b981; }
+        .text-danger { color: #ef4444; }
+        .text-warning { color: #f59e0b; }
+        .text-primary { color: #3b82f6; }
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="logo-container">
+                <div class="logo">💊</div>
+                <div class="app-title">
+                    <h1>نظام إدارة الصيدلية</h1>
+                    <p>إدارة كاملة للصيدلية وعملائها وأدويتها</p>
+                </div>
+            </div>
+            <div class="user-info" id="userInfo">
+                <!-- سيتم ملؤه بواسطة JavaScript -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-content">
+            <button class="nav-btn active" data-view="dashboard">الرئيسية</button>
+            <button class="nav-btn" data-view="employees">الموظفين</button>
+            <button class="nav-btn" data-view="customers">العملاء</button>
+            <button class="nav-btn" data-view="medicines">الأدوية</button>
+            <button class="nav-btn" data-view="invoices">الفواتير</button>
+            <button class="nav-btn" data-view="reports">التقارير</button>
+            <button class="nav-btn" data-view="backup">النسخ الاحتياطي</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard View -->
+        <section id="dashboard" class="view active">
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #dbeafe; color: #1d4ed8;">💊</div>
+                    <div class="stat-content">
+                        <h3>إجمالي الأدوية</h3>
+                        <div class="stat-value" id="totalMedicines">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #dcfce7; color: #15803d;">👥</div>
+                    <div class="stat-content">
+                        <h3>إجمالي العملاء</h3>
+                        <div class="stat-value" id="totalCustomers">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #fef3c7; color: #92400e;">🧾</div>
+                    <div class="stat-content">
+                        <h3>إجمالي الفواتير</h3>
+                        <div class="stat-value" id="totalInvoices">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: #e0e7ff; color: #4f46e5;">💰</div>
+                    <div class="stat-content">
+                        <h3>إجمالي المبيعات</h3>
+                        <div class="stat-value" id="totalSales">0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-2 gap-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>أحدث الفواتير</h2>
+                        <button class="btn btn-primary" onclick="showView('invoices')">عرض الكل</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table" id="recentInvoices">
+                            <thead>
+                                <tr>
+                                    <th>رقم الفاتورة</th>
+                                    <th>العميل</th>
+                                    <th>التاريخ</th>
+                                    <th>المجموع</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- سيتم ملؤه بواسطة JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>الأدوية قاربت على النفاذ</h2>
+                        <button class="btn btn-primary" onclick="showView('medicines')">عرض الكل</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="table" id="lowStockMedicines">
+                            <thead>
+                                <tr>
+                                    <th>اسم الدواء</th>
+                                    <th>الكمية المتاحة</th>
+                                    <th>السعر</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- سيتم ملؤه بواسطة JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Employees View -->
+        <section id="employees" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>إدارة الموظفين</h2>
+                    <div class="card-actions">
+                        <input type="text" id="employeeSearch" class="form-control" placeholder="بحث عن موظف..." style="width: 200px;">
+                        <button class="btn btn-primary" onclick="openEmployeeModal()">إضافة موظف</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="table" id="employeesTable">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>رقم الهاتف</th>
+                                <th>الوظيفة</th>
+                                <th>تاريخ الإضافة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- سيتم ملؤه بواسطة JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Customers View -->
+        <section id="customers" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>إدارة العملاء</h2>
+                    <div class="card-actions">
+                        <input type="text" id="customerSearch" class="form-control" placeholder="بحث عن عميل..." style="width: 200px;">
+                        <button class="btn btn-primary" onclick="openCustomerModal()">إضافة عميل</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="table" id="customersTable">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>رقم الهاتف</th>
+                                <th>العنوان</th>
+                                <th>تاريخ التسجيل</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- سيتم ملؤه بواسطة JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Medicines View -->
+        <section id="medicines" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>إدارة الأدوية</h2>
+                    <div class="card-actions">
+                        <input type="text" id="medicineSearch" class="form-control" placeholder="بحث عن دواء..." style="width: 200px;">
+                        <button class="btn btn-primary" onclick="openMedicineModal()">إضافة دواء</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="table" id="medicinesTable">
+                        <thead>
+                            <tr>
+                                <th>اسم الدواء</th>
+                                <th>الشركة المصنعة</th>
+                                <th>الكمية</th>
+                                <th>سعر الشراء</th>
+                                <th>سعر البيع</th>
+                                <th>تاريخ الصلاحية</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- سيتم ملؤه بواسطة JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Invoices View -->
+        <section id="invoices" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>إدارة الفواتير</h2>
+                    <div class="card-actions">
+                        <input type="text" id="invoiceSearch" class="form-control" placeholder="بحث عن فاتورة..." style="width: 200px;">
+                        <button class="btn btn-primary" onclick="openInvoiceModal()">فاتورة جديدة</button>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="table" id="invoicesTable">
+                        <thead>
+                            <tr>
+                                <th>رقم الفاتورة</th>
+                                <th>العميل</th>
+                                <th>التاريخ</th>
+                                <th>المجموع</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- سيتم ملؤه بواسطة JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports View -->
+        <section id="reports" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>التقارير والإحصائيات</h2>
+                </div>
+                <div class="grid grid-2 gap-3">
+                    <div class="card">
+                        <h3 class="mb-3">المبيعات اليومية</h3>
+                        <div id="dailySalesChart">
+                            <!-- سيتم إضافة الرسم البياني بواسطة JavaScript -->
+                            <p class="text-center text-muted">الرسم البياني سيظهر هنا</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="mb-3">أكثر الأدوية مبيعاً</h3>
+                        <div id="topMedicinesChart">
+                            <!-- سيتم إضافة الرسم البياني بواسطة JavaScript -->
+                            <p class="text-center text-muted">الرسم البياني سيظهر هنا</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Backup View -->
+        <section id="backup" class="view">
+            <div class="card">
+                <div class="card-header">
+                    <h2>النسخ الاحتياطي</h2>
+                </div>
+                <div class="grid grid-2 gap-3">
+                    <div class="card">
+                        <h3 class="mb-3">تصدير البيانات</h3>
+                        <p class="mb-3">يمكنك تصدير جميع بيانات النظام كملف JSON للنسخ الاحتياطي.</p>
+                        <button class="btn btn-primary w-100" onclick="exportData()">تصدير جميع البيانات</button>
+                    </div>
+                    <div class="card">
+                        <h3 class="mb-3">استيراد البيانات</h3>
+                        <p class="mb-3">استيراد البيانات من ملف JSON (سيتم استبدال جميع البيانات الحالية).</p>
+                        <input type="file" id="importFile" class="form-control mb-3" accept=".json">
+                        <button class="btn btn-success w-100" onclick="importData()">استيراد البيانات</button>
+                    </div>
+                </div>
+                <div class="card mt-3">
+                    <h3 class="mb-3">إعادة تعيين النظام</h3>
+                    <p class="mb-3 text-danger">تحذير: هذه العملية ستحذف جميع البيانات ولا يمكن التراجع عنها.</p>
+                    <button class="btn btn-danger" onclick="resetSystem()">حذف جميع البيانات</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <!-- Employee Modal -->
+    <div id="employeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="employeeModalTitle">إضافة موظف جديد</h3>
+                <button class="modal-close" onclick="closeEmployeeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="employeeForm">
+                    <div class="form-group">
+                        <label for="employeeName">الاسم الكامل</label>
+                        <input type="text" id="employeeName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="employeeEmail">البريد الإلكتروني</label>
+                        <input type="email" id="employeeEmail" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="employeePhone">رقم الهاتف</label>
+                        <input type="tel" id="employeePhone" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="employeePosition">الوظيفة</label>
+                        <input type="text" id="employeePosition" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="employeeSalary">الراتب</label>
+                        <input type="number" id="employeeSalary" class="form-control" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEmployeeModal()">إلغاء</button>
+                <button class="btn btn-primary" onclick="saveEmployee()">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Modal -->
+    <div id="customerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="customerModalTitle">إضافة عميل جديد</h3>
+                <button class="modal-close" onclick="closeCustomerModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="customerForm">
+                    <div class="form-group">
+                        <label for="customerName">الاسم الكامل</label>
+                        <input type="text" id="customerName" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customerEmail">البريد الإلكتروني</label>
+                        <input type="email" id="customerEmail" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customerPhone">رقم الهاتف</label>
+                        <input type="tel" id="customerPhone" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="customerAddress">العنوان</label>
+                        <textarea id="customerAddress" class="form-control" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeCustomerModal()">إلغاء</button>
+                <button class="btn btn-primary" onclick="saveCustomer()">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Medicine Modal -->
+    <div id="medicineModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="medicineModalTitle">إضافة دواء جديد</h3>
+                <button class="modal-close" onclick="closeMedicineModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="medicineForm">
+                    <div class="grid grid-2 gap-2">
+                        <div class="form-group">
+                            <label for="medicineName">اسم الدواء</label>
+                            <input type="text" id="medicineName" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="medicineCompany">الشركة المصنعة</label>
+                            <input type="text" id="medicineCompany" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-2 gap-2">
+                        <div class="form-group">
+                            <label for="medicineQuantity">الكمية</label>
+                            <input type="number" id="medicineQuantity" class="form-control" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="medicineExpiry">تاريخ الصلاحية</label>
+                            <input type="date" id="medicineExpiry" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-2 gap-2">
+                        <div class="form-group">
+                            <label for="medicineBuyPrice">سعر الشراء</label>
+                            <input type="number" id="medicineBuyPrice" class="form-control" required min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label for="medicineSellPrice">سعر البيع</label>
+                            <input type="number" id="medicineSellPrice" class="form-control" required min="0" step="0.01">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="medicineDescription">الوصف</label>
+                        <textarea id="medicineDescription" class="form-control" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeMedicineModal()">إلغاء</button>
+                <button class="btn btn-primary" onclick="saveMedicine()">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Modal -->
+    <div id="invoiceModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 id="invoiceModalTitle">فاتورة جديدة</h3>
+                <button class="modal-close" onclick="closeInvoiceModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="grid grid-2 gap-3">
+                    <div class="form-group">
+                        <label for="invoiceCustomer">العميل</label>
+                        <select id="invoiceCustomer" class="form-control" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="invoiceDate">التاريخ</label>
+                        <input type="date" id="invoiceDate" class="form-control" required>
+                    </div>
+                </div>
+                
+                <div class="card mt-3">
+                    <h4 class="mb-3">إضافة أصناف</h4>
+                    <div class="grid grid-3 gap-2">
+                        <div class="form-group">
+                            <label for="itemMedicine">الدواء</label>
+                            <select id="itemMedicine" class="form-control"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemQuantity">الكمية</label>
+                            <input type="number" id="itemQuantity" class="form-control" value="1" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label>&nbsp;</label>
+                            <button class="btn btn-primary" onclick="addInvoiceItem()">إضافة</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container mt-3">
+                    <table class="table" id="invoiceItemsTable">
+                        <thead>
+                            <tr>
+                                <th>الدواء</th>
+                                <th>الكمية</th>
+                                <th>السعر</th>
+                                <th>المجموع</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- سيتم ملؤه بواسطة JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="d-flex justify-between align-center">
+                        <h4>الإجمالي</h4>
+                        <h3 id="invoiceTotal">0.00</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeInvoiceModal()">إلغاء</button>
+                <button class="btn btn-primary" onclick="saveInvoice()">حفظ الفاتورة</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>نظام إدارة الصيدلية © 2024 | جميع الحقوق محفوظة</p>
+        <p class="text-muted mt-1">تم تطويره باستخدام HTML, CSS و JavaScript</p>
+    </footer>
+
+    <script>
+        // تحقق من تسجيل الدخول
+        const currentUser = JSON.parse(localStorage.getItem('pharmacy_user'));
+        if (!currentUser) {
+            window.location.href = 'index.html';
+        }
+
+        // تهيئة متغيرات التطبيق
+        let employees = JSON.parse(localStorage.getItem('pharmacy_employees')) || [];
+        let customers = JSON.parse(localStorage.getItem('pharmacy_customers')) || [];
+        let medicines = JSON.parse(localStorage.getItem('pharmacy_medicines')) || [];
+        let invoices = JSON.parse(localStorage.getItem('pharmacy_invoices')) || [];
+        
+        let editingEmployeeId = null;
+        let editingCustomerId = null;
+        let editingMedicineId = null;
+        let invoiceItems = [];
+
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUserInfo();
+            showView('dashboard');
+            loadAllData();
+            setupEventListeners();
+        });
+
+        // تحديث معلومات المستخدم
+        function updateUserInfo() {
+            const userInfoDiv = document.getElementById('userInfo');
+            if (currentUser) {
+                const firstLetter = currentUser.name.charAt(0);
+                userInfoDiv.innerHTML = `
+                    <div class="user-avatar">${firstLetter}</div>
+                    <div class="user-details">
+                        <h3>${currentUser.name}</h3>
+                        <p>${currentUser.type === 'admin' ? 'مدير النظام' : 
+                           currentUser.type === 'employee' ? 'موظف' : 'عميل'}</p>
+                    </div>
+                    <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+                `;
+            }
+        }
+
+        // تسجيل الخروج
+        function logout() {
+            localStorage.removeItem('pharmacy_user');
+            window.location.href = 'index.html';
+        }
+
+        // التنقل بين الصفحات
+        function showView(viewId) {
+            // إخفاء جميع الصفحات
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.remove('active');
+            });
+            
+            // إزالة active من جميع الأزرار
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // إظهار الصفحة المطلوبة
+            document.getElementById(viewId).classList.add('active');
+            
+            // إضافة active للزر المحدد
+            document.querySelector(`.nav-btn[data-view="${viewId}"]`).classList.add('active');
+            
+            // تحديث البيانات الخاصة بالصفحة
+            if (viewId === 'dashboard') {
+                updateDashboard();
+            } else if (viewId === 'employees') {
+                loadEmployees();
+            } else if (viewId === 'customers') {
+                loadCustomers();
+            } else if (viewId === 'medicines') {
+                loadMedicines();
+            } else if (viewId === 'invoices') {
+                loadInvoices();
+            }
+        }
+
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // التنقل
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    showView(this.dataset.view);
+                });
+            });
+
+            // البحث
+            document.getElementById('employeeSearch')?.addEventListener('input', filterEmployees);
+            document.getElementById('customerSearch')?.addEventListener('input', filterCustomers);
+            document.getElementById('medicineSearch')?.addEventListener('input', filterMedicines);
+            document.getElementById('invoiceSearch')?.addEventListener('input', filterInvoices);
+
+            // تاريخ الفاتورة اليوم
+            document.getElementById('invoiceDate').value = new Date().toISOString().split('T')[0];
+        }
+
+        // تحميل جميع البيانات
+        function loadAllData() {
+            employees = JSON.parse(localStorage.getItem('pharmacy_employees')) || [];
+            customers = JSON.parse(localStorage.getItem('pharmacy_customers')) || [];
+            medicines = JSON.parse(localStorage.getItem('pharmacy_medicines')) || [];
+            invoices = JSON.parse(localStorage.getItem('pharmacy_invoices')) || [];
+        }
+
+        // حفظ جميع البيانات
+        function saveAllData() {
+            localStorage.setItem('pharmacy_employees', JSON.stringify(employees));
+            localStorage.setItem('pharmacy_customers', JSON.stringify(customers));
+            localStorage.setItem('pharmacy_medicines', JSON.stringify(medicines));
+            localStorage.setItem('pharmacy_invoices', JSON.stringify(invoices));
+            updateDashboard();
+        }
+
+        // تحديث لوحة التحكم
+        function updateDashboard() {
+            // إحصائيات
+            document.getElementById('totalMedicines').textContent = medicines.length;
+            document.getElementById('totalCustomers').textContent = customers.length;
+            document.getElementById('totalInvoices').textContent = invoices.length;
+            
+            const totalSales = invoices.reduce((sum, invoice) => sum + invoice.total, 0);
+            document.getElementById('totalSales').textContent = totalSales.toFixed(2);
+
+            // أحدث الفواتير
+            const recentInvoices = invoices.slice(-5).reverse();
+            const tbody = document.querySelector('#recentInvoices tbody');
+            tbody.innerHTML = recentInvoices.map(invoice => `
+                <tr>
+                    <td>${invoice.number}</td>
+                    <td>${invoice.customerName}</td>
+                    <td>${new Date(invoice.date).toLocaleDateString('ar-SA')}</td>
+                    <td>${invoice.total.toFixed(2)}</td>
+                </tr>
+            `).join('');
+
+            // الأدوية قاربت على النفاذ
+            const lowStock = medicines.filter(med => med.quantity < 10);
+            const lowStockTbody = document.querySelector('#lowStockMedicines tbody');
+            lowStockTbody.innerHTML = lowStock.map(med => `
+                <tr>
+                    <td>${med.name}</td>
+                    <td>${med.quantity}</td>
+                    <td>${med.sellPrice.toFixed(2)}</td>
+                    <td><span class="text-danger">منخفض</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // إدارة الموظفين
+        function loadEmployees() {
+            const tbody = document.querySelector('#employeesTable tbody');
+            tbody.innerHTML = employees.map(emp => `
+                <tr>
+                    <td>${emp.name}</td>
+                    <td>${emp.email}</td>
+                    <td>${emp.phone}</td>
+                    <td>${emp.position}</td>
+                    <td>${new Date(emp.createdAt).toLocaleDateString('ar-SA')}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="editEmployee('${emp.id}')">تعديل</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteEmployee('${emp.id}')">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterEmployees() {
+            const searchTerm = document.getElementById('employeeSearch').value.toLowerCase();
+            const filtered = employees.filter(emp => 
+                emp.name.toLowerCase().includes(searchTerm) ||
+                emp.email.toLowerCase().includes(searchTerm) ||
+                emp.phone.includes(searchTerm) ||
+                emp.position.toLowerCase().includes(searchTerm)
+            );
+            
+            const tbody = document.querySelector('#employeesTable tbody');
+            tbody.innerHTML = filtered.map(emp => `
+                <tr>
+                    <td>${emp.name}</td>
+                    <td>${emp.email}</td>
+                    <td>${emp.phone}</td>
+                    <td>${emp.position}</td>
+                    <td>${new Date(emp.createdAt).toLocaleDateString('ar-SA')}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="editEmployee('${emp.id}')">تعديل</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteEmployee('${emp.id}')">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openEmployeeModal(employeeId = null) {
+            editingEmployeeId = employeeId;
+            const modal = document.getElementById('employeeModal');
+            const title = document.getElementById('employeeModalTitle');
+            const form = document.getElementById('employeeForm');
+            
+            if (employeeId) {
+                title.textContent = 'تعديل بيانات الموظف';
+                const emp = employees.find(e => e.id === employeeId);
+                if (emp) {
+                    document.getElementById('employeeName').value = emp.name;
+                    document.getElementById('employeeEmail').value = emp.email;
+                    document.getElementById('employeePhone').value = emp.phone;
+                    document.getElementById('employeePosition').value = emp.position;
+                    document.getElementById('employeeSalary').value = emp.salary;
+                }
+            } else {
+                title.textContent = 'إضافة موظف جديد';
+                form.reset();
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeEmployeeModal() {
+            document.getElementById('employeeModal').classList.remove('active');
+            document.getElementById('employeeForm').reset();
+            editingEmployeeId = null;
+        }
+
+        function saveEmployee() {
+            const name = document.getElementById('employeeName').value;
+            const email = document.getElementById('employeeEmail').value;
+            const phone = document.getElementById('employeePhone').value;
+            const position = document.getElementById('employeePosition').value;
+            const salary = parseFloat(document.getElementById('employeeSalary').value);
+
+            if (!name || !email || !phone || !position || !salary) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+
+            const employee = {
+                id: editingEmployeeId || 'emp_' + Date.now(),
+                name,
+                email,
+                phone,
+                position,
+                salary,
+                createdAt: editingEmployeeId ? 
+                    employees.find(e => e.id === editingEmployeeId)?.createdAt || new Date().toISOString() : 
+                    new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+
+            if (editingEmployeeId) {
+                const index = employees.findIndex(e => e.id === editingEmployeeId);
+                if (index !== -1) {
+                    employees[index] = employee;
+                }
+            } else {
+                employees.push(employee);
+            }
+
+            saveAllData();
+            loadEmployees();
+            closeEmployeeModal();
+            alert(editingEmployeeId ? 'تم تحديث بيانات الموظف بنجاح' : 'تم إضافة الموظف بنجاح');
+        }
+
+        function editEmployee(id) {
+            openEmployeeModal(id);
+        }
+
+        function deleteEmployee(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الموظف؟')) {
+                employees = employees.filter(emp => emp.id !== id);
+                saveAllData();
+                loadEmployees();
+                alert('تم حذف الموظف بنجاح');
+            }
+        }
+
+        // إدارة العملاء
+        function loadCustomers() {
+            const tbody = document.querySelector('#customersTable tbody');
+            tbody.innerHTML = customers.map(cust => `
+                <tr>
+                    <td>${cust.name}</td>
+                    <td>${cust.email}</td>
+                    <td>${cust.phone}</td>
+                    <td>${cust.address || '-'}</td>
+                    <td>${new Date(cust.createdAt).toLocaleDateString('ar-SA')}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="editCustomer('${cust.id}')">تعديل</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${cust.id}')">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterCustomers() {
+            const searchTerm = document.getElementById('customerSearch').value.toLowerCase();
+            const filtered = customers.filter(cust => 
+                cust.name.toLowerCase().includes(searchTerm) ||
+                cust.email.toLowerCase().includes(searchTerm) ||
+                cust.phone.includes(searchTerm) ||
+                (cust.address && cust.address.toLowerCase().includes(searchTerm))
+            );
+            
+            const tbody = document.querySelector('#customersTable tbody');
+            tbody.innerHTML = filtered.map(cust => `
+                <tr>
+                    <td>${cust.name}</td>
+                    <td>${cust.email}</td>
+                    <td>${cust.phone}</td>
+                    <td>${cust.address || '-'}</td>
+                    <td>${new Date(cust.createdAt).toLocaleDateString('ar-SA')}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="editCustomer('${cust.id}')">تعديل</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${cust.id}')">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openCustomerModal(customerId = null) {
+            editingCustomerId = customerId;
+            const modal = document.getElementById('customerModal');
+            const title = document.getElementById('customerModalTitle');
+            const form = document.getElementById('customerForm');
+            
+            if (customerId) {
+                title.textContent = 'تعديل بيانات العميل';
+                const cust = customers.find(c => c.id === customerId);
+                if (cust) {
+                    document.getElementById('customerName').value = cust.name;
+                    document.getElementById('customerEmail').value = cust.email;
+                    document.getElementById('customerPhone').value = cust.phone;
+                    document.getElementById('customerAddress').value = cust.address || '';
+                }
+            } else {
+                title.textContent = 'إضافة عميل جديد';
+                form.reset();
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeCustomerModal() {
+            document.getElementById('customerModal').classList.remove('active');
+            document.getElementById('customerForm').reset();
+            editingCustomerId = null;
+        }
+
+        function saveCustomer() {
+            const name = document.getElementById('customerName').value;
+            const email = document.getElementById('customerEmail').value;
+            const phone = document.getElementById('customerPhone').value;
+            const address = document.getElementById('customerAddress').value;
+
+            if (!name || !email || !phone) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+
+            const customer = {
+                id: editingCustomerId || 'cust_' + Date.now(),
+                name,
+                email,
+                phone,
+                address,
+                createdAt: editingCustomerId ? 
+                    customers.find(c => c.id === editingCustomerId)?.createdAt || new Date().toISOString() : 
+                    new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+
+            if (editingCustomerId) {
+                const index = customers.findIndex(c => c.id === editingCustomerId);
+                if (index !== -1) {
+                    customers[index] = customer;
+                }
+            } else {
+                customers.push(customer);
+            }
+
+            saveAllData();
+            loadCustomers();
+            closeCustomerModal();
+            alert(editingCustomerId ? 'تم تحديث بيانات العميل بنجاح' : 'تم إضافة العميل بنجاح');
+        }
+
+        function editCustomer(id) {
+            openCustomerModal(id);
+        }
+
+        function deleteCustomer(id) {
+            if (confirm('هل أنت متأكد من حذف هذا العميل؟')) {
+                customers = customers.filter(cust => cust.id !== id);
+                saveAllData();
+                loadCustomers();
+                alert('تم حذف العميل بنجاح');
+            }
+        }
+
+        // إدارة الأدوية
+        function loadMedicines() {
+            const tbody = document.querySelector('#medicinesTable tbody');
+            tbody.innerHTML = medicines.map(med => `
+                <tr>
+                    <td>${med.name}</td>
+                    <td>${med.company}</td>
+                    <td>${med.quantity}</td>
+                    <td>${med.buyPrice.toFixed(2)}</td>
+                    <td>${med.sellPrice.toFixed(2)}</td>
+                    <td>${new Date(med.expiryDate).toLocaleDateString('ar-SA')}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="editMedicine('${med.id}')">تعديل</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteMedicine('${med.id}')">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterMedicines() {
+            const searchTerm = document.getElementById('medicineSearch').value.toLowerCase();
+            const filtered = medicines.filter(med => 
+                med.name.toLowerCase().includes(searchTerm) ||
+                med.company.toLowerCase().includes(searchTerm) ||
+                (med.description && med.description.toLowerCase().includes(searchTerm))
+            );
+            
+            const tbody = document.querySelector('#medicinesTable tbody');
+            tbody.innerHTML = filtered.map(med => `
+                <tr>
+                    <td>${med.name}</td>
+                    <td>${med.company}</td>
+                    <td>${med.quantity}</td>
+                    <td>${med.buyPrice.toFixed(2)}</td>
+                    <td>${med.sellPrice.toFixed(2)}</td>
+                    <td>${new Date(med.expiryDate).toLocaleDateString('ar-SA')}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="editMedicine('${med.id}')">تعديل</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteMedicine('${med.id}')">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openMedicineModal(medicineId = null) {
+            editingMedicineId = medicineId;
+            const modal = document.getElementById('medicineModal');
+            const title = document.getElementById('medicineModalTitle');
+            const form = document.getElementById('medicineForm');
+            
+            if (medicineId) {
+                title.textContent = 'تعديل بيانات الدواء';
+                const med = medicines.find(m => m.id === medicineId);
+                if (med) {
+                    document.getElementById('medicineName').value = med.name;
+                    document.getElementById('medicineCompany').value = med.company;
+                    document.getElementById('medicineQuantity').value = med.quantity;
+                    document.getElementById('medicineExpiry').value = med.expiryDate.split('T')[0];
+                    document.getElementById('medicineBuyPrice').value = med.buyPrice;
+                    document.getElementById('medicineSellPrice').value = med.sellPrice;
+                    document.getElementById('medicineDescription').value = med.description || '';
+                }
+            } else {
+                title.textContent = 'إضافة دواء جديد';
+                form.reset();
+                document.getElementById('medicineExpiry').value = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeMedicineModal() {
+            document.getElementById('medicineModal').classList.remove('active');
+            document.getElementById('medicineForm').reset();
+            editingMedicineId = null;
+        }
+
+        function saveMedicine() {
+            const name = document.getElementById('medicineName').value;
+            const company = document.getElementById('medicineCompany').value;
+            const quantity = parseInt(document.getElementById('medicineQuantity').value);
+            const expiryDate = document.getElementById('medicineExpiry').value;
+            const buyPrice = parseFloat(document.getElementById('medicineBuyPrice').value);
+            const sellPrice = parseFloat(document.getElementById('medicineSellPrice').value);
+            const description = document.getElementById('medicineDescription').value;
+
+            if (!name || !company || !quantity || !expiryDate || !buyPrice || !sellPrice) {
+                alert('يرجى ملء جميع الحقول المطلوبة');
+                return;
+            }
+
+            if (buyPrice >= sellPrice) {
+                alert('سعر البيع يجب أن يكون أكبر من سعر الشراء');
+                return;
+            }
+
+            const medicine = {
+                id: editingMedicineId || 'med_' + Date.now(),
+                name,
+                company,
+                quantity,
+                expiryDate,
+                buyPrice,
+                sellPrice,
+                description,
+                createdAt: editingMedicineId ? 
+                    medicines.find(m => m.id === editingMedicineId)?.createdAt || new Date().toISOString() : 
+                    new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+
+            if (editingMedicineId) {
+                const index = medicines.findIndex(m => m.id === editingMedicineId);
+                if (index !== -1) {
+                    medicines[index] = medicine;
+                }
+            } else {
+                medicines.push(medicine);
+            }
+
+            saveAllData();
+            loadMedicines();
+            closeMedicineModal();
+            alert(editingMedicineId ? 'تم تحديث بيانات الدواء بنجاح' : 'تم إضافة الدواء بنجاح');
+        }
+
+        function editMedicine(id) {
+            openMedicineModal(id);
+        }
+
+        function deleteMedicine(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الدواء؟')) {
+                medicines = medicines.filter(med => med.id !== id);
+                saveAllData();
+                loadMedicines();
+                alert('تم حذف الدواء بنجاح');
+            }
+        }
+
+        // إدارة الفواتير
+        function loadInvoices() {
+            const tbody = document.querySelector('#invoicesTable tbody');
+            tbody.innerHTML = invoices.map(inv => `
+                <tr>
+                    <td>${inv.number}</td>
+                    <td>${inv.customerName}</td>
+                    <td>${new Date(inv.date).toLocaleDateString('ar-SA')}</td>
+                    <td>${inv.total.toFixed(2)}</td>
+                    <td><span class="${inv.paid ? 'text-success' : 'text-danger'}">${inv.paid ? 'مدفوعة' : 'غير مدفوعة'}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewInvoice('${inv.id}')">عرض</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteInvoice('${inv.id}')">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterInvoices() {
+            const searchTerm = document.getElementById('invoiceSearch').value.toLowerCase();
+            const filtered = invoices.filter(inv => 
+                inv.number.toLowerCase().includes(searchTerm) ||
+                inv.customerName.toLowerCase().includes(searchTerm)
+            );
+            
+            const tbody = document.querySelector('#invoicesTable tbody');
+            tbody.innerHTML = filtered.map(inv => `
+                <tr>
+                    <td>${inv.number}</td>
+                    <td>${inv.customerName}</td>
+                    <td>${new Date(inv.date).toLocaleDateString('ar-SA')}</td>
+                    <td>${inv.total.toFixed(2)}</td>
+                    <td><span class="${inv.paid ? 'text-success' : 'text-danger'}">${inv.paid ? 'مدفوعة' : 'غير مدفوعة'}</span></td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="viewInvoice('${inv.id}')">عرض</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteInvoice('${inv.id}')">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openInvoiceModal() {
+            invoiceItems = [];
+            const modal = document.getElementById('invoiceModal');
+            const customerSelect = document.getElementById('invoiceCustomer');
+            
+            // تعبئة قائمة العملاء
+            customerSelect.innerHTML = '<option value="">اختر العميل</option>' + 
+                customers.map(cust => `<option value="${cust.id}">${cust.name} - ${cust.phone}</option>`).join('');
+            
+            // تعبئة قائمة الأدوية
+            const medicineSelect = document.getElementById('itemMedicine');
+            medicineSelect.innerHTML = '<option value="">اختر الدواء</option>' + 
+                medicines.map(med => `<option value="${med.id}">${med.name} - ${med.company} (${med.quantity} متاح)</option>`).join('');
+            
+            updateInvoiceItemsTable();
+            modal.classList.add('active');
+        }
+
+        function closeInvoiceModal() {
+            document.getElementById('invoiceModal').classList.remove('active');
+            invoiceItems = [];
+        }
+
+        function addInvoiceItem() {
+            const medicineId = document.getElementById('itemMedicine').value;
+            const quantity = parseInt(document.getElementById('itemQuantity').value);
+
+            if (!medicineId || !quantity || quantity < 1) {
+                alert('يرجى اختيار دواء وإدخال كمية صحيحة');
+                return;
+            }
+
+            const medicine = medicines.find(m => m.id === medicineId);
+            if (!medicine) {
+                alert('الدواء غير موجود');
+                return;
+            }
+
+            if (quantity > medicine.quantity) {
+                alert(`الكمية المطلوبة (${quantity}) أكبر من الكمية المتاحة (${medicine.quantity})`);
+                return;
+            }
+
+            const existingItem = invoiceItems.find(item => item.medicineId === medicineId);
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                invoiceItems.push({
+                    medicineId,
+                    medicineName: medicine.name,
+                    price: medicine.sellPrice,
+                    quantity
+                });
+            }
+
+            updateInvoiceItemsTable();
+            document.getElementById('itemQuantity').value = 1;
+        }
+
+        function updateInvoiceItemsTable() {
+            const tbody = document.querySelector('#invoiceItemsTable tbody');
+            const total = invoiceItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            tbody.innerHTML = invoiceItems.map((item, index) => `
+                <tr>
+                    <td>${item.medicineName}</td>
+                    <td>${item.quantity}</td>
+                    <td>${item.price.toFixed(2)}</td>
+                    <td>${(item.price * item.quantity).toFixed(2)}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm" onclick="removeInvoiceItem(${index})">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            document.getElementById('invoiceTotal').textContent = total.toFixed(2);
+        }
+
+        function removeInvoiceItem(index) {
+            invoiceItems.splice(index, 1);
+            updateInvoiceItemsTable();
+        }
+
+        function saveInvoice() {
+            const customerId = document.getElementById('invoiceCustomer').value;
+            const date = document.getElementById('invoiceDate').value;
+
+            if (!customerId) {
+                alert('يرجى اختيار العميل');
+                return;
+            }
+
+            if (invoiceItems.length === 0) {
+                alert('يرجى إضافة أصناف للفاتورة');
+                return;
+            }
+
+            const customer = customers.find(c => c.id === customerId);
+            if (!customer) {
+                alert('العميل غير موجود');
+                return;
+            }
+
+            // تحديث كميات الأدوية
+            for (const item of invoiceItems) {
+                const medicine = medicines.find(m => m.id === item.medicineId);
+                if (medicine) {
+                    medicine.quantity -= item.quantity;
+                    if (medicine.quantity < 0) medicine.quantity = 0;
+                }
+            }
+
+            const invoice = {
+                id: 'inv_' + Date.now(),
+                number: 'INV-' + Date.now().toString().slice(-6),
+                customerId,
+                customerName: customer.name,
+                date,
+                items: invoiceItems.map(item => ({
+                    medicineId: item.medicineId,
+                    medicineName: item.medicineName,
+                    price: item.price,
+                    quantity: item.quantity
+                })),
+                total: invoiceItems.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+                paid: false,
+                createdAt: new Date().toISOString()
+            };
+
+            invoices.push(invoice);
+            saveAllData();
+            loadInvoices();
+            closeInvoiceModal();
+            alert('تم حفظ الفاتورة بنجاح');
+        }
+
+        function viewInvoice(id) {
+            const invoice = invoices.find(inv => inv.id === id);
+            if (!invoice) return;
+
+            let itemsHTML = '';
+            invoice.items.forEach(item => {
+                itemsHTML += `
+                    <tr>
+                        <td>${item.medicineName}</td>
+                        <td>${item.quantity}</td>
+                        <td>${item.price.toFixed(2)}</td>
+                        <td>${(item.price * item.quantity).toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            const invoiceHTML = `
+                <div style="font-family: Arial; padding: 20px; max-width: 800px; margin: 0 auto;">
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <h1 style="color: #2563eb;">فاتورة صيدلية</h1>
+                        <p style="color: #6b7280;">رقم الفاتورة: ${invoice.number}</p>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 30px;">
+                        <div>
+                            <h3>معلومات العميل</h3>
+                            <p>الاسم: ${invoice.customerName}</p>
+                            <p>التاريخ: ${new Date(invoice.date).toLocaleDateString('ar-SA')}</p>
+                        </div>
+                        <div>
+                            <h3>معلومات الفاتورة</h3>
+                            <p>الحالة: ${invoice.paid ? 'مدفوعة' : 'غير مدفوعة'}</p>
+                            <p>تاريخ الإصدار: ${new Date(invoice.createdAt).toLocaleDateString('ar-SA')}</p>
+                        </div>
+                    </div>
+                    
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+                        <thead>
+                            <tr style="background: #f3f4f6; border-bottom: 2px solid #e5e7eb;">
+                                <th style="padding: 10px; text-align: right;">الدواء</th>
+                                <th style="padding: 10px; text-align: right;">الكمية</th>
+                                <th style="padding: 10px; text-align: right;">السعر</th>
+                                <th style="padding: 10px; text-align: right;">المجموع</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${itemsHTML}
+                        </tbody>
+                    </table>
+                    
+                    <div style="text-align: left; border-top: 2px solid #e5e7eb; padding-top: 20px;">
+                        <h2>الإجمالي: ${invoice.total.toFixed(2)} ر.س</h2>
+                    </div>
+                    
+                    <div style="margin-top: 40px; text-align: center; color: #6b7280;">
+                        <p>شكراً لتعاملكم معنا</p>
+                        <p>للاستفسارات: 0500000000</p>
+                    </div>
+                </div>
+            `;
+
+            const newWindow = window.open();
+            newWindow.document.write(invoiceHTML);
+            newWindow.document.close();
+        }
+
+        function deleteInvoice(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الفاتورة؟')) {
+                invoices = invoices.filter(inv => inv.id !== id);
+                saveAllData();
+                loadInvoices();
+                alert('تم حذف الفاتورة بنجاح');
+            }
+        }
+
+        // النسخ الاحتياطي
+        function exportData() {
+            const data = {
+                employees,
+                customers,
+                medicines,
+                invoices,
+                exportDate: new Date().toISOString()
+            };
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pharmacy-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert('تم تصدير البيانات بنجاح');
+        }
+
+        function importData() {
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('يرجى اختيار ملف JSON');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (confirm('سيتم استبدال جميع البيانات الحالية. هل تريد المتابعة؟')) {
+                        employees = data.employees || [];
+                        customers = data.customers || [];
+                        medicines = data.medicines || [];
+                        invoices = data.invoices || [];
+                        
+                        saveAllData();
+                        loadAllData();
+                        showView('dashboard');
+                        alert('تم استيراد البيانات بنجاح');
+                    }
+                } catch (error) {
+                    alert('خطأ في قراءة الملف: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetSystem() {
+            if (confirm('تحذير: هذه العملية ستحذف جميع البيانات ولا يمكن التراجع عنها. هل أنت متأكد؟')) {
+                employees = [];
+                customers = [];
+                medicines = [];
+                invoices = [];
+                
+                saveAllData();
+                loadAllData();
+                showView('dashboard');
+                alert('تم حذف جميع البيانات وإعادة تعيين النظام');
+            }
+        }
+
+        // دعم الطباعة
+        function printInvoice(id) {
+            viewInvoice(id);
+            setTimeout(() => {
+                window.print();
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
